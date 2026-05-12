@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KKA Quiz — Kecerdasan Kecerdasan Artifisial</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.5/cdn.min.js" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f3ef;
+    --surface: #ffffff;
+    --surface2: #f0ede8;
+    --border: #e2ddd6;
+    --text: #1a1816;
+    --text-muted: #7a7267;
+    --accent: #2563eb;
+    --accent-light: #eff4ff;
+    --correct: #16a34a;
+    --correct-light: #f0fdf4;
+    --wrong: #dc2626;
+    --wrong-light: #fef2f2;
+    --warn: #d97706;
+    --warn-light: #fffbeb;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06);
+    --shadow-lg: 0 2px 8px rgba(0,0,0,0.08), 0 16px 48px rgba(0,0,0,0.1);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .header-avatar {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    overflow: hidden;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .header-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+  }
+  .header-info { flex: 1; }
+  .header-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+  .header-subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .header-badge {
+    background: var(--accent-light);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.02em;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  /* CATEGORY SCREEN */
+  .screen-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.03em;
+    margin-bottom: 6px;
+  }
+  .screen-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    font-weight: 500;
+  }
+
+  .categories-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .cat-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .cat-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+  .cat-card.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+  }
+  .cat-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    font-size: 18px;
+  }
+  .cat-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .cat-count {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .cat-check {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .cat-card.selected .cat-check { opacity: 1; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 13px 28px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: -0.01em;
+  }
+  .btn-primary:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1.5px solid var(--border);
+    padding: 13px 28px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-secondary:hover { border-color: #aaa; background: var(--surface2); }
+
+  /* QUIZ SCREEN */
+  .quiz-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .quiz-cat-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .quiz-counter {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* PROGRESS */
+  .progress-bar {
+    height: 5px;
+    background: var(--surface2);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 28px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 10px;
+    transition: width 0.4s ease;
+  }
+
+  /* QUESTION CARD */
+  .question-wrap {
+    display: flex;
+    align-items: stretch;
+    gap: 16px;
+  }
+  .nav-btn {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    align-self: center;
+    margin-top: 10px;
+  }
+  .nav-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-light);
+    transform: scale(1.05);
+  }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .question-card {
+    flex: 1;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+  }
+
+  .question-num {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+  .question-text {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.5;
+    margin-bottom: 24px;
+    letter-spacing: -0.02em;
+  }
+
+  /* OPTIONS */
+  .options-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    text-align: left;
+    font-family: inherit;
+    width: 100%;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+  .option-btn:disabled { cursor: default; }
+
+  .option-letter {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    font-family: 'DM Mono', monospace;
+    transition: all 0.18s;
+    margin-top: 1px;
+  }
+  .option-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.5;
+    flex: 1;
+  }
+
+  /* CORRECT */
+  .option-btn.correct {
+    border-color: var(--correct);
+    background: var(--correct-light);
+    animation: pulse-green 0.4s ease;
+  }
+  .option-btn.correct .option-letter {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: white;
+  }
+  .option-btn.correct .option-text { color: var(--correct); font-weight: 600; }
+
+  /* WRONG */
+  .option-btn.wrong {
+    border-color: var(--wrong);
+    background: var(--wrong-light);
+    animation: shake 0.4s ease;
+  }
+  .option-btn.wrong .option-letter {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: white;
+  }
+  .option-btn.wrong .option-text { color: var(--wrong); }
+
+  /* SHOW CORRECT (when user answered wrong) */
+  .option-btn.show-correct {
+    border-color: var(--correct);
+    background: var(--correct-light);
+  }
+  .option-btn.show-correct .option-letter {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: white;
+  }
+
+  @keyframes pulse-green {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.015); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* FEEDBACK BOX */
+  .feedback-box {
+    margin-top: 18px;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.6;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .feedback-box.correct-fb { background: var(--correct-light); border: 1px solid #bbf7d0; color: #15803d; }
+  .feedback-box.wrong-fb { background: var(--wrong-light); border: 1px solid #fecaca; color: #b91c1c; }
+  .feedback-icon { flex-shrink: 0; margin-top: 1px; }
+
+  /* SCORE DOTS */
+  .score-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 20px;
+  }
+  .score-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .score-dot.answered-correct { background: var(--correct); }
+  .score-dot.answered-wrong { background: var(--wrong); }
+  .score-dot.current { background: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.2); }
+
+  /* RESULT SCREEN */
+  .result-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    max-width: 540px;
+    margin: 0 auto;
+  }
+  .result-icon {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .result-score-big {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    margin-bottom: 4px;
+  }
+  .result-label {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+  .result-sub {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 28px;
+  }
+  .result-stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 28px;
+    justify-content: center;
+  }
+  .stat-pill {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 20px;
+    text-align: center;
+    min-width: 90px;
+  }
+  .stat-val {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    display: block;
+  }
+  .stat-lbl {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .result-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+  /* SVG Icons inline */
+  .icon { display: inline-block; vertical-align: middle; }
+
+  /* Transitions */
+  .fade-enter { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* REVIEW TABLE */
+  .review-list { margin-top: 28px; display: flex; flex-direction: column; gap: 10px; }
+  .review-item {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .review-item.r-correct { border-color: #bbf7d0; }
+  .review-item.r-wrong { border-color: #fecaca; }
+  .review-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    flex-shrink: 0;
+    padding-top: 2px;
+    min-width: 32px;
+  }
+  .review-q { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; line-height: 1.4; }
+  .review-ans { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+  .review-ans span { font-weight: 700; }
+  .review-ans .ok { color: var(--correct); }
+  .review-ans .no { color: var(--wrong); }
+
+  @media (max-width: 600px) {
+    .question-wrap { gap: 8px; }
+    .nav-btn { width: 36px; height: 36px; }
+    .question-card { padding: 20px; }
+    .categories-grid { grid-template-columns: 1fr 1fr; }
+    .result-card { padding: 28px 20px; }
+    .result-stats { gap: 10px; }
+  }
+</style>
+</head>
+<body x-data="quizApp()" x-init="init()">
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-inner">
+    <div class="header-avatar">
+      <img src="foto.jpg" alt="Foto Profil"
+           onerror="this.style.display='none'; document.getElementById('avatar-placeholder').style.display='flex'">
+      <div id="avatar-placeholder" class="avatar-placeholder" style="display:none">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+    </div>
+    <div class="header-info">
+      <div class="header-title">Latihan Soal KKA</div>
+      <div class="header-subtitle">Kecerdasan Kecerdasan Artifisial · RPL · Genap</div>
+    </div>
+    <div class="header-badge">QUIZ</div>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- CATEGORY SCREEN -->
+  <div x-show="screen === 'category'" class="fade-enter">
+    <h1 class="screen-title">Pilih Kategori</h1>
+    <p class="screen-desc">Pilih satu atau beberapa kategori materi yang ingin kamu latih.</p>
+
+    <div class="categories-grid">
+      <template x-for="cat in categories" :key="cat.id">
+        <div class="cat-card" :class="{selected: selectedCats.includes(cat.id)}" @click="toggleCat(cat.id)">
+          <div class="cat-check">
+            <svg width="12" height="12" fill="none" stroke="white" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <div class="cat-icon" :style="`background:${cat.color}18; color:${cat.color}`" x-html="cat.icon"></div>
+          <div class="cat-name" x-text="cat.name"></div>
+          <div class="cat-count" x-text="cat.questions.length + ' soal'"></div>
+        </div>
+      </template>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <button class="btn-primary" :disabled="selectedCats.length === 0" @click="startQuiz()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Mulai Latihan
+        <span x-show="selectedCats.length > 0" style="background:rgba(255,255,255,0.25);padding:2px 8px;border-radius:20px;font-size:12px" x-text="totalSelected + ' soal'"></span>
+      </button>
+      <button class="btn-secondary" @click="selectAll()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        Pilih Semua
+      </button>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div x-show="screen === 'quiz'" class="fade-enter">
+    <div class="quiz-header">
+      <div class="quiz-cat-label" x-text="currentQuestion ? currentQuestion.cat : ''"></div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="quiz-counter">
+          <span x-text="currentIndex + 1"></span>/<span x-text="quizQuestions.length"></span>
+        </div>
+        <button class="btn-secondary" style="padding:8px 14px;font-size:13px" @click="screen='category'">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          Keluar
+        </button>
+      </div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" :style="`width:${((currentIndex+1)/quizQuestions.length)*100}%`"></div>
+    </div>
+
+    <div class="question-wrap" x-show="currentQuestion">
+      <!-- PREV -->
+      <button class="nav-btn" @click="goTo(currentIndex-1)" :disabled="currentIndex === 0">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+
+      <!-- QUESTION CARD -->
+      <div class="question-card" x-show="currentQuestion">
+        <div class="question-num">Soal <span x-text="currentIndex+1"></span></div>
+        <div class="question-text" x-text="currentQuestion ? currentQuestion.q : ''"></div>
+
+        <div class="options-list">
+          <template x-for="(opt, i) in (currentQuestion ? currentQuestion.opts : [])" :key="i">
+            <button
+              class="option-btn"
+              :class="getOptionClass(i)"
+              :disabled="answers[currentIndex] !== null && answers[currentIndex] !== undefined"
+              @click="selectAnswer(i)"
+            >
+              <div class="option-letter" x-text="letters[i]"></div>
+              <div class="option-text" x-text="opt"></div>
+            </button>
+          </template>
+        </div>
+
+        <!-- FEEDBACK -->
+        <div x-show="answers[currentIndex] !== null && answers[currentIndex] !== undefined"
+             class="feedback-box"
+             :class="answers[currentIndex] === currentQuestion?.correct ? 'correct-fb' : 'wrong-fb'">
+          <div class="feedback-icon">
+            <template x-if="answers[currentIndex] === currentQuestion?.correct">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>
+            </template>
+            <template x-if="answers[currentIndex] !== currentQuestion?.correct">
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            </template>
+          </div>
+          <div>
+            <div style="font-weight:700;margin-bottom:3px" x-text="answers[currentIndex] === currentQuestion?.correct ? 'Benar!' : 'Kurang tepat!'"></div>
+            <div x-text="currentQuestion ? currentQuestion.explanation : ''"></div>
+          </div>
+        </div>
+
+        <!-- DOTS -->
+        <div class="score-dots">
+          <template x-for="(q, i) in quizQuestions" :key="i">
+            <div class="score-dot"
+                 :class="{
+                   'current': i === currentIndex && (answers[i] === null || answers[i] === undefined),
+                   'answered-correct': answers[i] !== null && answers[i] !== undefined && answers[i] === q.correct,
+                   'answered-wrong': answers[i] !== null && answers[i] !== undefined && answers[i] !== q.correct
+                 }">
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- NEXT / FINISH -->
+      <button class="nav-btn"
+        @click="currentIndex < quizQuestions.length - 1 ? goTo(currentIndex+1) : finishQuiz()"
+        :disabled="answers[currentIndex] === null || answers[currentIndex] === undefined">
+        <template x-if="currentIndex < quizQuestions.length - 1">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+        </template>
+        <template x-if="currentIndex === quizQuestions.length - 1">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </template>
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div x-show="screen === 'result'" class="fade-enter">
+    <div class="result-card">
+      <div class="result-icon"
+           :style="`background:${scorePercent >= 70 ? '#f0fdf4' : scorePercent >= 50 ? '#fffbeb' : '#fef2f2'}`">
+        <template x-if="scorePercent >= 70">
+          <svg width="36" height="36" fill="none" stroke="#16a34a" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </template>
+        <template x-if="scorePercent < 70 && scorePercent >= 50">
+          <svg width="36" height="36" fill="none" stroke="#d97706" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        </template>
+        <template x-if="scorePercent < 50">
+          <svg width="36" height="36" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </template>
+      </div>
+
+      <div class="result-score-big"
+           :style="`color:${scorePercent >= 70 ? '#16a34a' : scorePercent >= 50 ? '#d97706' : '#dc2626'}`"
+           x-text="scorePercent + '%'"></div>
+      <div class="result-label" x-text="scorePercent >= 85 ? 'Luar Biasa!' : scorePercent >= 70 ? 'Bagus!' : scorePercent >= 50 ? 'Cukup, terus berlatih!' : 'Perlu lebih banyak belajar'"></div>
+      <div class="result-sub" x-text="`Kamu menjawab ${correctCount} dari ${quizQuestions.length} soal dengan benar`"></div>
+
+      <div class="result-stats">
+        <div class="stat-pill">
+          <span class="stat-val" style="color:var(--correct)" x-text="correctCount"></span>
+          <span class="stat-lbl">Benar</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-val" style="color:var(--wrong)" x-text="quizQuestions.length - correctCount"></span>
+          <span class="stat-lbl">Salah</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-val" x-text="quizQuestions.length"></span>
+          <span class="stat-lbl">Total Soal</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn-primary" @click="restartQuiz()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.5"/></svg>
+          Ulangi Soal
+        </button>
+        <button class="btn-secondary" @click="screen='category'; selectedCats=[]">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          Pilih Kategori
+        </button>
+      </div>
+    </div>
+
+    <!-- REVIEW -->
+    <div style="margin-top:32px">
+      <div style="font-size:16px;font-weight:800;margin-bottom:4px;letter-spacing:-0.02em">Ulasan Jawaban</div>
+      <div style="font-size:13px;color:var(--text-muted);font-weight:500;margin-bottom:16px">Lihat detail jawaban kamu di bawah ini</div>
+      <div class="review-list">
+        <template x-for="(q, i) in quizQuestions" :key="i">
+          <div class="review-item" :class="answers[i] === q.correct ? 'r-correct' : 'r-wrong'">
+            <div class="review-num" x-text="(i+1).toString().padStart(2,'0')"></div>
+            <div style="flex:1">
+              <div class="review-q" x-text="q.q"></div>
+              <div class="review-ans">
+                Jawabanmu: <span :class="answers[i] === q.correct ? 'ok' : 'no'" x-text="answers[i] !== null && answers[i] !== undefined ? q.opts[answers[i]] : 'Tidak dijawab'"></span>
+                <template x-if="answers[i] !== q.correct">
+                  <span> · Jawaban benar: <span class="ok" x-text="q.opts[q.correct]"></span></span>
+                </template>
+              </div>
+            </div>
+            <div style="flex-shrink:0;margin-top:2px">
+              <template x-if="answers[i] === q.correct">
+                <svg width="16" height="16" fill="none" stroke="#16a34a" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              </template>
+              <template x-if="answers[i] !== q.correct">
+                <svg width="16" height="16" fill="none" stroke="#dc2626" stroke-width="2.5" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </template>
+            </div>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+function quizApp() {
+  return {
+    screen: 'category',
+    selectedCats: [],
+    quizQuestions: [],
+    currentIndex: 0,
+    answers: [],
+    letters: ['A','B','C','D','E','F'],
+
+    categories: [
+      {
+        id: 'ai-konsep',
+        name: 'Konsep AI & Sejarah',
+        color: '#2563eb',
+        icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>`,
+        questions: [
+          {
+            q: 'Apa karakteristik utama dari Sistem Pakar (Expert Systems) yang membuatnya sukses pada masa kebangkitan AI tahun 1980-an?',
+            opts: [
+              'Fokus pada pengembangan robot humanoid yang dapat menavigasi lingkungan dinamis.',
+              'Penggunaan basis pengetahuan yang dikumpulkan dari pakar manusia untuk memecahkan masalah.',
+              'Penggunaan jaringan saraf tiruan yang sangat besar untuk pengenalan gambar.',
+              'Pemecahan masalah dengan simulasi visual dan virtual reality tingkat lanjut.',
+              'Kemampuan untuk belajar secara unsupervised dari data tidak berlabel yang sangat besar.'
+            ],
+            correct: 1,
+            explanation: 'Sistem Pakar pada era 1980-an mengandalkan basis pengetahuan (knowledge base) yang dikumpulkan dari pakar manusia dan diproses dengan mesin inferensi (inference engine) untuk memecahkan masalah di domain tertentu.',
+            cat: 'Konsep AI & Sejarah'
+          },
+          {
+            q: 'Robot pembersih rumah yang dapat bergerak dan menghindari rintangan menggunakan sensor dan algoritma termasuk aplikasi…',
+            opts: ['Logical programming', 'Computer Networking', '3D Animation', 'AI Robotics', 'Database Management'],
+            correct: 3,
+            explanation: 'Robot pembersih yang menggunakan sensor untuk mendeteksi lingkungan dan algoritma untuk navigasi adalah contoh nyata dari penerapan AI Robotics.',
+            cat: 'Konsep AI & Sejarah'
+          },
+          {
+            q: 'Metode penyelesaian masalah yang berfokus pada pencarian solusi terbaik dari banyak pilihan disebut…',
+            opts: ['Logging', 'Sorting', 'Optimasi', 'Encoding', 'Rendering'],
+            correct: 2,
+            explanation: 'Optimasi (Optimization) adalah metode yang bertujuan menemukan solusi terbaik (nilai maksimum atau minimum) dari sekumpulan kemungkinan, umum digunakan dalam AI dan machine learning.',
+            cat: 'Konsep AI & Sejarah'
+          },
+          {
+            q: 'Contoh penggunaan AI di sektor pertanian adalah…',
+            opts: ['Cangkul digital', 'Karung otomatis', 'Irigasi dan pupuk digital', 'Traktor digital', 'Sensor tanaman dan prediksi panen'],
+            correct: 4,
+            explanation: 'Penggunaan sensor pada tanaman untuk memantau kondisi pertumbuhan dan algoritma AI untuk memprediksi hasil panen adalah contoh nyata penerapan AI di bidang pertanian modern (precision agriculture).',
+            cat: 'Konsep AI & Sejarah'
+          },
+          {
+            q: 'Contoh penggunaan AI dalam transportasi modern adalah…',
+            opts: ['Rambu lalu lintas digital', 'SIM digital', 'Kunci pintu digital', 'Peta digital pada mobil', 'Lampu lalu lintas otomatis berbasis sensor dan data'],
+            correct: 4,
+            explanation: 'Lampu lalu lintas adaptif yang menggunakan sensor dan data real-time untuk mengatur arus lalu lintas adalah salah satu implementasi AI dalam transportasi cerdas (smart transportation).',
+            cat: 'Konsep AI & Sejarah'
+          }
+        ]
+      },
+      {
+        id: 'python-oop',
+        name: 'Python & OOP',
+        color: '#7c3aed',
+        icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+        questions: [
+          {
+            q: 'Output dari print(\'A\' or \'B\') adalah...',
+            opts: ['AB', 'A', 'False', 'True', 'B'],
+            correct: 1,
+            explanation: 'Operator `or` di Python mengembalikan operand pertama jika bernilai truthy, tanpa mengevaluasi operand kedua. String non-kosong \'A\' adalah truthy, sehingga hasilnya adalah \'A\'.',
+            cat: 'Python & OOP'
+          },
+          {
+            q: 'Apa output dari kode berikut?\nclass A:\n    x = 10\na1 = A()\na2 = A()\na1.x = 20\nprint(a1.x, a2.x)',
+            opts: ['Error', '20 20', '10 10', '20 10', '10 20'],
+            correct: 3,
+            explanation: 'a1.x = 20 membuat instance attribute baru pada a1, sehingga a1.x menjadi 20. Sedangkan a2.x tetap merujuk pada class attribute A.x = 10. Output: 20 10.',
+            cat: 'Python & OOP'
+          },
+          {
+            q: 'Apa fungsi dari super() dalam Python?',
+            opts: ['Untuk mengakses method atau atribut dari parent class', 'Untuk membuat objek menjadi superclass', 'Untuk menghentikan pewarisan', 'Untuk mengakses method anak class', 'Untuk mendeklarasikan variabel global'],
+            correct: 0,
+            explanation: 'super() digunakan untuk memanggil method atau atribut dari parent (base) class, sangat berguna dalam inheritance ketika ingin memperluas (extend) perilaku parent class tanpa menggantikannya sepenuhnya.',
+            cat: 'Python & OOP'
+          },
+          {
+            q: 'Perhatikan kode berikut:\nclass Keranjang:\n    isi = []\n    def tambah(self, barang):\n        self.isi.append(barang)\nk1 = Keranjang()\nk2 = Keranjang()\nk1.tambah("Apel")\nk2.tambah("Jeruk")\nprint(k1.isi)',
+            opts: ['[]', '[\'Jeruk\']', 'Error', '[\'Apel\', \'Jeruk\']', '[\'Apel\']'],
+            correct: 3,
+            explanation: 'isi = [] adalah class variable yang di-share oleh semua instance. Ketika k1 dan k2 memanggil .append() ke self.isi, keduanya memodifikasi list yang sama. Sehingga k1.isi berisi [\'Apel\', \'Jeruk\'].',
+            cat: 'Python & OOP'
+          },
+          {
+            q: 'Perhatikan fungsi cetak_suara:\nclass Bebek:\n    def bunyi(self): return "Kwek"\nclass Ayam:\n    def bunyi(self): return "Petok"\ndef cetak_suara(hewan):\n    print(hewan.bunyi())\ncetak_suara(Bebek())\ncetak_suara(Ayam())',
+            opts: ['Petok Petok', 'Kwek Kwek', 'Error karena tipe data parameter tidak dideklarasikan', 'Petok Kwek', 'Kwek Petok'],
+            correct: 4,
+            explanation: 'Ini adalah contoh Duck Typing dan Polymorphism di Python. cetak_suara() memanggil .bunyi() pada objek yang diberikan. Bebek menghasilkan "Kwek" dan Ayam menghasilkan "Petok". Output: Kwek lalu Petok.',
+            cat: 'Python & OOP'
+          },
+          {
+            q: 'Polymorphism dalam Python memungkinkan kita untuk...',
+            opts: ['Membuat class dengan method yang berbeda', 'Menyembunyikan data sensitif', 'Menggunakan nama method yang sama pada class yang berbeda dengan perilaku yang berbeda', 'Mewarisi dari banyak class sekaligus tanpa batas', 'Mengubah kode sumber Python menjadi bahasa mesin'],
+            correct: 2,
+            explanation: 'Polymorphism berasal dari kata Yunani yang berarti "banyak bentuk". Dalam OOP, ini memungkinkan method dengan nama yang sama pada class berbeda memiliki implementasi (perilaku) yang berbeda.',
+            cat: 'Python & OOP'
+          },
+          {
+            q: 'Apa output dari: print(2 == 2 and 3 > 1)',
+            opts: ['1', 'True', 'Error', 'False', '0'],
+            correct: 1,
+            explanation: '2 == 2 menghasilkan True, dan 3 > 1 menghasilkan True. True and True = True. Python mencetak True (bukan 1, meskipun True == 1 di Python).',
+            cat: 'Python & OOP'
+          },
+          {
+            q: 'Konvensi atau alias penamaan standar yang paling diakui seluruh dunia saat mengimpor library Pandas dan Numpy di Python adalah...',
+            opts: ['import pd as pandas dan import np as numpy', 'import pandas as pa dan import numpy as nu', 'import pandas dan import numpy as num', 'import pandas as pd dan import numpy as np', 'import pandas as pds dan import numpy as npy'],
+            correct: 3,
+            explanation: 'Konvensi universal yang digunakan oleh seluruh komunitas Python adalah `import pandas as pd` dan `import numpy as np`. Alias ini membuat kode lebih ringkas dan mudah dibaca.',
+            cat: 'Python & OOP'
+          }
+        ]
+      },
+      {
+        id: 'pandas',
+        name: 'Pandas & Data',
+        color: '#0891b2',
+        icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="9" x2="9" y2="21"/></svg>`,
+        questions: [
+          {
+            q: 'Fungsi yang digunakan di Pandas untuk mengelompokkan data berdasarkan satu atau beberapa kategori agar bisa dilakukan fungsi agregasi (seperti sum, mean) adalah...',
+            opts: ['df.groupby()', 'df.summarize()', 'df.cluster()', 'df.aggregate()', 'df.group()'],
+            correct: 0,
+            explanation: 'df.groupby() adalah fungsi utama Pandas untuk operasi split-apply-combine: memisahkan data berdasarkan kategori, menerapkan fungsi agregasi, lalu menggabungkan hasilnya.',
+            cat: 'Pandas & Data'
+          },
+          {
+            q: 'Metode yang digunakan untuk memaksa mengonversi tipe data sebuah kolom (misalnya ke integer) di Pandas adalah...',
+            opts: ['df[\'kolom\'].convert(int)', 'df[\'kolom\'].cast(int)', 'df[\'kolom\'].to_int()', 'df[\'kolom\'].astype(int)', 'df[\'kolom\'].type(int)'],
+            correct: 3,
+            explanation: 'astype() adalah metode Pandas untuk mengonversi (cast) tipe data suatu Series atau DataFrame ke tipe data yang diinginkan, misalnya .astype(int), .astype(float), atau .astype(str).',
+            cat: 'Pandas & Data'
+          },
+          {
+            q: 'Untuk mengetahui informasi ringkas tentang DataFrame, termasuk jumlah baris, kolom, tipe data, dan memori yang digunakan, perintah yang tepat adalah...',
+            opts: ['df.summary()', 'df.describe()', 'df.shape', 'df.dtypes()', 'df.info()'],
+            correct: 4,
+            explanation: 'df.info() menampilkan ringkasan struktur DataFrame: jumlah baris & kolom, nama kolom, jumlah nilai non-null, tipe data tiap kolom, dan estimasi penggunaan memori.',
+            cat: 'Pandas & Data'
+          },
+          {
+            q: 'Perintah yang benar untuk mengubah nama kolom \'gaji\' menjadi \'salary\' pada DataFrame df adalah...',
+            opts: ['df.rename-columns[\'gaji\'] = \'salary\'', 'df.rename(columns={\'gaji\': \'salary\'})', 'df.replace_col({\'gaji\': \'salary\'})', 'df.change_column(\'gaji\', \'salary\')'],
+            correct: 1,
+            explanation: 'df.rename(columns={\'nama_lama\': \'nama_baru\'}) adalah sintaks yang benar untuk mengubah nama kolom di Pandas. Parameter columns menerima dictionary pemetaan nama lama ke nama baru.',
+            cat: 'Pandas & Data'
+          },
+          {
+            q: 'Diberikan DataFrame df dengan kolom \'Umur\'. Bagaimana sintaks yang benar untuk memfilter baris yang umurnya lebih dari 25?',
+            opts: ['filter(df, \'Umur\' > 25)', 'df[\'Umur\'] > 25', 'df.where(Umur > 25)', 'df[df[\'Umur\'] > 25]', 'df.filter(\'Umur\' > 25)'],
+            correct: 3,
+            explanation: 'df[df[\'Umur\'] > 25] adalah Boolean Indexing di Pandas. Ekspresi df[\'Umur\'] > 25 menghasilkan Series boolean, yang kemudian digunakan untuk memfilter baris-baris yang bernilai True.',
+            cat: 'Pandas & Data'
+          },
+          {
+            q: 'Apa itu \'Missing Value\' dalam dataset?',
+            opts: ['Data yang salah ketik.', 'Data yang hilang atau kosong pada baris/kolom tertentu.', 'Data yang sudah dihapus manual.', 'Data yang nilainya nol.'],
+            correct: 1,
+            explanation: 'Missing Value (nilai yang hilang) adalah sel dalam dataset yang tidak memiliki nilai — biasanya direpresentasikan sebagai NaN (Not a Number) di Pandas. Ini berbeda dari nilai nol yang merupakan data valid.',
+            cat: 'Pandas & Data'
+          },
+          {
+            q: 'Fungsi df.describe() pada Pandas secara default akan menghasilkan...',
+            opts: ['Mengembalikan nilai boolean apakah data memiliki missing value.', 'Menampilkan 10 baris terakhir dan pertama.', 'Ringkasan statistik deskriptif untuk kolom numerik (mean, standar deviasi, min, max, kuartil).', 'Menampilkan semua tipe data kolom secara detail.', 'Menghapus kolom dengan tipe data string.'],
+            correct: 2,
+            explanation: 'df.describe() menghasilkan tabel statistik deskriptif untuk kolom numerik: count, mean, std, min, 25%, 50% (median), 75%, dan max. Sangat berguna untuk eksplorasi data awal (EDA).',
+            cat: 'Pandas & Data'
+          },
+          {
+            q: 'Bagaimana cara mengembalikan array yang berisi daftar nilai-nilai unik dari kolom \'Kota\' di Pandas?',
+            opts: ['df[\'Kota\'].unique()', 'df[\'Kota\'].value_counts()', 'df[\'Kota\'].drop_duplicates()', 'df[\'Kota\'].distinct()', 'df[\'Kota\'].get_unique()'],
+            correct: 0,
+            explanation: 'df[\'Kota\'].unique() mengembalikan array NumPy berisi nilai-nilai unik tanpa duplikat. Berbeda dengan value_counts() yang menghitung frekuensi tiap nilai, unique() hanya menampilkan nilainya saja.',
+            cat: 'Pandas & Data'
+          },
+          {
+            q: 'Yang termasuk metode statistik dasar di Pandas adalah...',
+            opts: ['mean()', 'semua benar', 'median()', 'min()', 'max()'],
+            correct: 1,
+            explanation: 'Pandas menyediakan berbagai metode statistik deskriptif bawaan: mean() (rata-rata), median() (nilai tengah), min() (nilai minimum), max() (nilai maksimum), std(), sum(), dan banyak lagi.',
+            cat: 'Pandas & Data'
+          }
+        ]
+      },
+      {
+        id: 'visualisasi',
+        name: 'Visualisasi Data',
+        color: '#059669',
+        icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`,
+        questions: [
+          {
+            q: 'Apa perbedaan utama (keunggulan) visual Seaborn dibandingkan Matplotlib secara dasar?',
+            opts: ['Seaborn hanya bisa untuk visualisasi teks, Matplotlib untuk angka.', 'Matplotlib khusus grafik 3D, Seaborn khusus 2D.', 'Seaborn dibangun di atas Matplotlib, menyediakan antarmuka tingkat tinggi untuk grafik statistik yang lebih bagus dengan kode lebih ringkas.', 'Matplotlib dikembangkan oleh Google, Seaborn oleh library python.', 'Seaborn dan Matplotlib sama-sama memerlukan library Pandas.'],
+            correct: 2,
+            explanation: 'Seaborn adalah library visualisasi yang dibangun di atas Matplotlib. Seaborn menawarkan API tingkat tinggi yang lebih sederhana, tema default yang lebih estetis, dan fungsi-fungsi khusus untuk visualisasi statistik.',
+            cat: 'Visualisasi Data'
+          },
+          {
+            q: 'Grafik yang paling ideal di Seaborn untuk melihat distribusi kuartil data numerik sekaligus mendeteksi outlier adalah...',
+            opts: ['sns.lineplot()', 'sns.piechart()', 'sns.boxplot()', 'sns.barplot()', 'sns.countplot()'],
+            correct: 2,
+            explanation: 'sns.boxplot() (box-and-whisker plot) menampilkan Q1, median (Q2), Q3, dan whisker (batas normal). Data di luar whisker divisualisasikan sebagai titik individual, sehingga mudah mendeteksi outlier.',
+            cat: 'Visualisasi Data'
+          },
+          {
+            q: 'sns.scatterplot(x=\'Umur\', y=\'Tinggi\', data=df) menghasilkan grafik...',
+            opts: ['Line', 'Scatter', 'Bar', 'Histogram', 'Boxplot'],
+            correct: 1,
+            explanation: 'sns.scatterplot() menghasilkan diagram pencar (scatter plot) yang menampilkan hubungan antara dua variabel numerik. Setiap baris data direpresentasikan sebagai sebuah titik pada bidang kartesius.',
+            cat: 'Visualisasi Data'
+          },
+          {
+            q: 'Fungsi plt.subplots() digunakan untuk...',
+            opts: ['Menggabungkan dua dataset berbeda sebelum divisualisasikan.', 'Membuat kerangka figure utama beserta satu atau beberapa grid axes untuk menampilkan banyak grafik dalam satu jendela.', 'Membuat plot yang membandingkan nilai positif dan negatif secara simetris.', 'Memotong gambar grafik menjadi ukuran lebih kecil.', 'Menyembunyikan sumbu X dan Y dari sebuah grafik.'],
+            correct: 1,
+            explanation: 'plt.subplots() membuat Figure dan satu atau lebih Axes sekaligus. Dengan plt.subplots(2, 3) misalnya, kamu bisa menampilkan 6 grafik dalam layout grid 2 baris x 3 kolom dalam satu jendela.',
+            cat: 'Visualisasi Data'
+          },
+          {
+            q: 'Manakah pernyataan yang benar mengenai Grafik Batang (Bar Chart)?',
+            opts: ['Digunakan untuk melihat proporsi dari satu kesatuan.', 'Hanya boleh digambar secara vertikal.', 'Sangat efektif untuk membandingkan nilai antar kategori yang berbeda.', 'Digunakan untuk data lokasi geografis.'],
+            correct: 2,
+            explanation: 'Bar chart sangat efektif untuk membandingkan nilai (kuantitatif) di antara kategori-kategori yang berbeda (kualitatif). Panjang bar merepresentasikan nilai, memudahkan perbandingan visual.',
+            cat: 'Visualisasi Data'
+          },
+          {
+            q: 'Perintah menampilkan grafik Matplotlib adalah...',
+            opts: ['plt.visible()', 'plt.display()', 'plt.open()', 'plt.print()', 'plt.show()'],
+            correct: 4,
+            explanation: 'plt.show() adalah perintah untuk merender dan menampilkan grafik Matplotlib yang telah dibuat. Tanpa perintah ini, grafik tidak akan muncul (terutama di script Python biasa di luar Jupyter).',
+            cat: 'Visualisasi Data'
+          },
+          {
+            q: 'Apa fungsi utama dari \'Legend\' (Legenda) pada sebuah grafik?',
+            opts: ['Judul utama grafik.', 'Menampilkan sumber data.', 'Menjelaskan arti dari warna, simbol, atau pola yang digunakan dalam grafik.', 'Sebagai hiasan agar grafik terlihat artistik.'],
+            correct: 2,
+            explanation: 'Legenda (legend) adalah kunci yang menjelaskan makna dari setiap elemen visual dalam grafik: warna, simbol, pola, atau garis. Ini penting agar pembaca bisa menginterpretasikan grafik dengan benar.',
+            cat: 'Visualisasi Data'
+          },
+          {
+            q: 'Untuk memberikan keterangan nama atau label pada sumbu X di Matplotlib, fungsi yang dipanggil adalah...',
+            opts: ['plt.xlabel()', 'plt.xname()', 'plt.label_x()', 'plt.xaxis()', 'plt.x_text()'],
+            correct: 0,
+            explanation: 'plt.xlabel(\'teks\') menambahkan label teks pada sumbu horizontal (X). Pasangannya adalah plt.ylabel() untuk sumbu vertikal (Y), dan plt.title() untuk judul grafik.',
+            cat: 'Visualisasi Data'
+          },
+          {
+            q: 'Dalam library Matplotlib, sintaks dasar untuk membuat grafik garis (line chart) dari data sumbu X dan Y adalah...',
+            opts: ['plt.line(x, y)', 'plt.graph(x, y)', 'plt.plot(x, y)', 'plt.draw(x, y)', 'plt.scatter(x, y)'],
+            correct: 2,
+            explanation: 'plt.plot(x, y) adalah fungsi dasar Matplotlib untuk membuat grafik garis. Fungsi ini sangat fleksibel — dengan parameter tambahan seperti \'o\' atau \'r--\' kamu bisa mengubah gaya garis dan marker.',
+            cat: 'Visualisasi Data'
+          },
+          {
+            q: 'Untuk mengatur ukuran kanvas (panjang dan lebar dalam inch) grafik di Matplotlib, fungsi dan parameternya adalah...',
+            opts: ['plt.size(10, 6)', 'plt.set_dimensions(10, 6)', 'plt.figure(figsize=(10, 6))', 'plt.window(10, 6)', 'plt.plot(size=(10, 6))'],
+            correct: 2,
+            explanation: 'plt.figure(figsize=(lebar, tinggi)) membuat Figure baru dengan ukuran yang ditentukan dalam satuan inch. Misalnya figsize=(10, 6) membuat kanvas 10 inch lebar dan 6 inch tinggi.',
+            cat: 'Visualisasi Data'
+          },
+          {
+            q: 'Di Seaborn, fungsi yang tepat untuk membuat grafik batang yang otomatis menghitung frekuensi kemunculan setiap kategori adalah...',
+            opts: ['sns.catcount()', 'sns.histplot()', 'sns.countplot()', 'sns.barchart()', 'sns.barplot()'],
+            correct: 2,
+            explanation: 'sns.countplot() menghitung dan memvisualisasikan frekuensi kemunculan tiap kategori secara otomatis — mirip dengan value_counts() namun langsung dalam bentuk grafik batang, tanpa perlu agregasi manual.',
+            cat: 'Visualisasi Data'
+          },
+          {
+            q: 'Manakah yang merupakan kelemahan penggunaan Diagram Lingkaran (Pie Chart)?',
+            opts: ['Sangat bagus untuk data time series.', 'Sulit dibaca jika terdapat terlalu banyak kategori (irisan) yang kecil-kecil.', 'Hanya bisa menggunakan warna hitam putih.', 'Tidak bisa menunjukkan persentase.'],
+            correct: 1,
+            explanation: 'Kelemahan utama pie chart adalah keterbacaannya ketika memiliki terlalu banyak irisan kecil — mata manusia sulit membandingkan ukuran sudut. Bar chart biasanya lebih efektif untuk kasus tersebut.',
+            cat: 'Visualisasi Data'
+          },
+          {
+            q: 'Apa yang dimaksud dengan \'Korelasi tidak menyiratkan Kausalitas\'?',
+            opts: ['Data yang tidak berhubungan pasti salah.', 'Analisis data tidak pernah bisa membuktikan apa pun.', 'Hanya karena dua variabel bergerak bersamaan, belum tentu satu menyebabkan yang lainnya.', 'Jika dua data berhubungan, pasti salah satu menyebabkan yang lain.'],
+            correct: 2,
+            explanation: 'Correlation does not imply causation adalah prinsip fundamental statistik. Contoh: es krim yang terjual lebih banyak berkorelasi dengan meningkatnya kasus tenggelam, tapi bukan es krim yang menyebabkannya — keduanya disebabkan oleh musim panas.',
+            cat: 'Visualisasi Data'
+          }
+        ]
+      },
+      {
+        id: 'konten-ai',
+        name: 'AI & Konten Digital',
+        color: '#dc2626',
+        icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>`,
+        questions: [
+          {
+            q: 'Konten digital yang secara primer bertujuan untuk memberikan informasi, pembelajaran, atau panduan how-to disebut konten…',
+            opts: ['Konten untuk promosi barang/jasa', 'Konten Reaction atau tanggapan terhadap konten pihak lain', 'Tutorial/edu-content', 'Konten berbasis prank atau lelucon', 'Konten Reupload dari sumber lain'],
+            correct: 2,
+            explanation: 'Tutorial/edu-content adalah jenis konten yang dirancang untuk mendidik atau mengajarkan sesuatu kepada penonton, seperti tutorial software, kursus online, atau panduan step-by-step.',
+            cat: 'AI & Konten Digital'
+          },
+          {
+            q: 'AI content generator (seperti ChatGPT atau Gemini) paling efektif digunakan pada tahapan produksi konten yang mana?',
+            opts: ['Distribusi konten ke berbagai platform', 'Pra-produksi/Perencanaan, terutama untuk brainstorming ide dan drafting script', 'Perekaman audio dan pengambilan gambar utama', 'Final rendering dan kompresi file', 'Perancangan, produksi, penayangan'],
+            correct: 1,
+            explanation: 'AI generatif paling efektif di tahap pra-produksi: membantu brainstorming ide konten, membuat outline, drafting script, riset topik, hingga membuat variasi judul. Ini mempercepat tahap perencanaan secara signifikan.',
+            cat: 'AI & Konten Digital'
+          },
+          {
+            q: 'Fungsi utama dari Mixer Audio dalam post-production adalah…',
+            opts: ['Memotong (trimming) klip video', 'Menggabungkan berbagai track suara, menyeimbangkan volume, dan mengatur panning', 'Mengedit warna dan pencahayaan video', 'Menggabungkan berbagai video', 'Merekam tampilan layar (screen recording)'],
+            correct: 1,
+            explanation: 'Audio mixer dalam post-production berfungsi untuk mixing audio: menggabungkan track musik, narasi, sound effect; mengatur level volume agar seimbang; dan mengatur panning (posisi suara di stereo field kiri-kanan).',
+            cat: 'AI & Konten Digital'
+          },
+          {
+            q: 'Istilah engagement dalam konteks konten digital merujuk pada…',
+            opts: ['Kualitas koneksi internet saat menonton', 'Tingkat interaksi penonton (Like, Comment, Share, Save)', 'Kecepatan upload konten ke platform', 'Jumlah total video yang diproduksi', 'Warna dominan yang digunakan dalam konten'],
+            correct: 1,
+            explanation: 'Engagement adalah metrik yang mengukur seberapa aktif audiens berinteraksi dengan konten: like, komentar, share, save, dan klik. Engagement rate yang tinggi menandakan konten relevan dan resonan dengan audiens.',
+            cat: 'AI & Konten Digital'
+          },
+          {
+            q: 'Ketika seorang content creator menggunakan layanan AI Text-to-Speech (TTS) untuk narasi videonya, fokus kualitas yang harus dioptimalkan adalah…',
+            opts: ['Ukuran font yang digunakan', 'Resolusi gambar background', 'Kecepatan rendering video', 'Kevokalan (infleksi), naturalitas intonasi, dan kejelasan pengucapan', 'Tingkat kompresi file MP4'],
+            correct: 3,
+            explanation: 'Untuk AI TTS yang digunakan sebagai narasi, yang terpenting adalah kualitas audio: infleksi natural (penekanan kata yang tepat), intonasi yang tidak monoton, dan kejelasan pengucapan agar mudah dipahami pendengar.',
+            cat: 'AI & Konten Digital'
+          }
+        ]
+      },
+      {
+        id: 'prompting',
+        name: 'Prompt Engineering',
+        color: '#d97706',
+        icon: `<svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+        questions: [
+          {
+            q: 'Prompt untuk meminta penjelasan yang sangat sederhana adalah:',
+            opts: ['"Jelaskan dengan contoh."', '"Jelaskan dengan singkat."', '"Singkat saja."', '"Tanpa contoh."', '"Jelaskan seperti saya masih SMP."'],
+            correct: 4,
+            explanation: '"Jelaskan seperti saya masih SMP" atau "Explain Like I\'m 5 (ELI5)" adalah teknik prompting yang efektif untuk meminta AI menyederhanakan konsep kompleks menggunakan bahasa dan analogi yang mudah dipahami.',
+            cat: 'Prompt Engineering'
+          },
+          {
+            q: 'Prompt untuk meminta AI membuat unit testing adalah:',
+            opts: ['"Analisis code berikut."', '"Cari bug di code berikut."', '"Test dong aplikasi ini."', '"Coba apakah ada error code ini."', '"Buatkan unit test untuk fungsi berikut menggunakan pytest."'],
+            correct: 4,
+            explanation: '"Buatkan unit test untuk fungsi berikut menggunakan pytest" adalah prompt yang spesifik dan actionable: menyebutkan tujuan (unit test), subjek (fungsi berikut), dan framework yang digunakan (pytest).',
+            cat: 'Prompt Engineering'
+          },
+          {
+            q: 'Perintah untuk AI agar menjawab dalam format tabel, daftar, atau bullet points disebut teknik…',
+            opts: ['Debugging', 'Cleaning data', 'Style prompting', 'Output formatting', 'Compressing'],
+            correct: 3,
+            explanation: 'Output formatting adalah teknik prompting di mana kita secara eksplisit menentukan format output yang diinginkan, seperti "jawab dalam tabel", "buat dalam daftar bernomor", atau "format sebagai JSON".',
+            cat: 'Prompt Engineering'
+          },
+          {
+            q: 'Prompt yang buruk biasanya disebabkan oleh…',
+            opts: ['Bahasa jelas', 'Tujuan tugas spesifik', 'Contoh jelas', 'Format terstruktur', 'Instruksi terlalu umum dan panjang'],
+            correct: 4,
+            explanation: 'Prompt yang buruk umumnya terlalu ambigu, terlalu umum, atau tidak terstruktur. AI membutuhkan konteks, tujuan, dan batasan yang jelas untuk menghasilkan output yang relevan dan berkualitas.',
+            cat: 'Prompt Engineering'
+          },
+          {
+            q: 'Prompt untuk meminta flowchart dalam format teks adalah:',
+            opts: ['"Buat flowchart dalam format teks menggunakan simbol standar."', '"Flowchart dong dengan singkat."', '"Gimana flow yang benar?"', '"Tentukan diagram yang benar."', '"Bikin alur dengan tahapan yang benar."'],
+            correct: 0,
+            explanation: '"Buat flowchart dalam format teks menggunakan simbol standar" adalah prompt yang tepat karena spesifik tentang format output (teks, bukan gambar) dan menggunakan terminologi yang benar (simbol standar flowchart).',
+            cat: 'Prompt Engineering'
+          }
+        ]
+      }
+    ],
+
+    get totalSelected() {
+      return this.selectedCats.reduce((sum, id) => {
+        const cat = this.categories.find(c => c.id === id);
+        return sum + (cat ? cat.questions.length : 0);
+      }, 0);
+    },
+
+    get currentQuestion() {
+      return this.quizQuestions[this.currentIndex] || null;
+    },
+
+    get correctCount() {
+      return this.answers.filter((a, i) => a !== null && a !== undefined && a === this.quizQuestions[i]?.correct).length;
+    },
+
+    get scorePercent() {
+      if (!this.quizQuestions.length) return 0;
+      return Math.round((this.correctCount / this.quizQuestions.length) * 100);
+    },
+
+    init() {
+      // Check if photo file exists - handled by onerror in img tag
+    },
+
+    toggleCat(id) {
+      if (this.selectedCats.includes(id)) {
+        this.selectedCats = this.selectedCats.filter(c => c !== id);
+      } else {
+        this.selectedCats.push(id);
+      }
+    },
+
+    selectAll() {
+      if (this.selectedCats.length === this.categories.length) {
+        this.selectedCats = [];
+      } else {
+        this.selectedCats = this.categories.map(c => c.id);
+      }
+    },
+
+    startQuiz() {
+      const allQ = [];
+      this.selectedCats.forEach(id => {
+        const cat = this.categories.find(c => c.id === id);
+        if (cat) allQ.push(...cat.questions);
+      });
+      // Shuffle
+      for (let i = allQ.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [allQ[i], allQ[j]] = [allQ[j], allQ[i]];
+      }
+      this.quizQuestions = allQ;
+      this.answers = new Array(allQ.length).fill(null);
+      this.currentIndex = 0;
+      this.screen = 'quiz';
+    },
+
+    selectAnswer(i) {
+      if (this.answers[this.currentIndex] !== null && this.answers[this.currentIndex] !== undefined) return;
+      this.answers[this.currentIndex] = i;
+      // Force reactivity
+      this.answers = [...this.answers];
+    },
+
+    getOptionClass(i) {
+      const ans = this.answers[this.currentIndex];
+      const correct = this.currentQuestion?.correct;
+      if (ans === null || ans === undefined) return '';
+      if (i === correct) return ans === correct ? 'correct' : 'show-correct';
+      if (i === ans && ans !== correct) return 'wrong';
+      return '';
+    },
+
+    goTo(idx) {
+      if (idx < 0 || idx >= this.quizQuestions.length) return;
+      this.currentIndex = idx;
+    },
+
+    finishQuiz() {
+      this.screen = 'result';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+
+    restartQuiz() {
+      this.answers = new Array(this.quizQuestions.length).fill(null);
+      this.currentIndex = 0;
+      // Reshuffle
+      for (let i = this.quizQuestions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [this.quizQuestions[i], this.quizQuestions[j]] = [this.quizQuestions[j], this.quizQuestions[i]];
+      }
+      this.screen = 'quiz';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+}
+</script>
+</body>
+</html>
